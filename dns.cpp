@@ -327,6 +327,8 @@ ssize_t static dnshandle(dns_opt_t *opt, const unsigned char *inbuf, size_t insi
     // authority section will be necessary, either NS or SOA
     unsigned char *newpos = outpos;
     write_record_ns(&newpos, outend, "", offset, CLASS_IN, 0, opt->ns);
+    if (opt->ns2)
+      write_record_ns(&newpos, outend, "", offset, CLASS_IN, 0, opt->ns2);
     max_auth_size = newpos - outpos;
 
     newpos = outpos;
@@ -345,6 +347,10 @@ ssize_t static dnshandle(dns_opt_t *opt, const unsigned char *inbuf, size_t insi
     int ret2 = write_record_ns(&outpos, outend - max_auth_size, "", offset, CLASS_IN, opt->nsttl, opt->ns);
 //    printf("wrote NS record: %i\n", ret2);
     if (!ret2) { outbuf[7]++; have_ns++; }
+    if (opt->ns2) {
+      ret2 = write_record_ns(&outpos, outend - max_auth_size, "", offset, CLASS_IN, opt->nsttl, opt->ns2);
+      if (!ret2) { outbuf[7]++; have_ns++; }
+    }
   }
 
   // SOA records
@@ -380,6 +386,12 @@ ssize_t static dnshandle(dns_opt_t *opt, const unsigned char *inbuf, size_t insi
 //    printf("wrote NS record: %i\n", ret2);
     if (!ret2) {
       outbuf[9]++;
+    }
+    if (opt->ns2) {
+      ret2 = write_record_ns(&outpos, outend, "", offset, CLASS_IN, opt->nsttl, opt->ns2);
+      if (!ret2) {
+        outbuf[9]++;
+      }
     }
   }
   else if (!outbuf[7]) {

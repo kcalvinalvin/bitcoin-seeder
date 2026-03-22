@@ -28,6 +28,7 @@ public:
   int fWipeIgnore;
   const char *mbox;
   const char *ns;
+  const char *ns2;
   const char *host;
   const char *tor;
   const char *ip_addr;
@@ -37,7 +38,7 @@ public:
   std::vector<string> vSeeds;
   std::set<uint64_t> filter_whitelist;
 
-  CDnsSeedOpts() : nThreads(96), nDnsThreads(4), ip_addr("::"), nPort(53), nP2Port(0), nMinimumHeight(0), mbox(NULL), ns(NULL), host(NULL), tor(NULL), fUseTestNet(false), fWipeBan(false), fWipeIgnore(false), ipv4_proxy(NULL), ipv6_proxy(NULL), magic(NULL) {}
+  CDnsSeedOpts() : nThreads(96), nDnsThreads(4), ip_addr("::"), nPort(53), nP2Port(0), nMinimumHeight(0), mbox(NULL), ns(NULL), ns2(NULL), host(NULL), tor(NULL), fUseTestNet(false), fWipeBan(false), fWipeIgnore(false), ipv4_proxy(NULL), ipv6_proxy(NULL), magic(NULL) {}
 
   void ParseCommandLine(int argc, char **argv) {
     static const char *help = "Bitcoin-seeder\n"
@@ -47,6 +48,7 @@ public:
                               "-s <seed>       Seed node to collect peers from (replaces default)\n"
                               "-h <host>       Hostname of the DNS seed\n"
                               "-n <ns>         Hostname of the nameserver\n"
+                              "-N <ns2>        Hostname of the second nameserver\n"
                               "-m <mbox>       E-Mail address reported in SOA records\n"
                               "-t <threads>    Number of crawlers to run in parallel (default 96)\n"
                               "-d <threads>    Number of DNS server threads (default 4)\n"
@@ -71,6 +73,7 @@ public:
         {"seed", required_argument, 0, 's'},
         {"host", required_argument, 0, 'h'},
         {"ns",   required_argument, 0, 'n'},
+        {"ns2",  required_argument, 0, 'N'},
         {"mbox", required_argument, 0, 'm'},
         {"threads", required_argument, 0, 't'},
         {"dnsthreads", required_argument, 0, 'd'},
@@ -90,7 +93,7 @@ public:
         {0, 0, 0, 0}
       };
       int option_index = 0;
-      int c = getopt_long(argc, argv, "s:h:n:m:t:a:p:d:o:i:k:w:b:q:x:", long_options, &option_index);
+      int c = getopt_long(argc, argv, "s:h:n:N:m:t:a:p:d:o:i:k:w:b:q:x:", long_options, &option_index);
       if (c == -1) break;
       switch (c) {
         case 's': {
@@ -112,7 +115,12 @@ public:
           ns = optarg;
           break;
         }
-        
+
+        case 'N': {
+          ns2 = optarg;
+          break;
+        }
+
         case 't': {
           int n = strtol(optarg, NULL, 10);
           if (n > 0 && n < 1000) nThreads = n;
@@ -319,6 +327,7 @@ public:
   CDnsThread(CDnsSeedOpts* opts, int idIn) : id(idIn) {
     dns_opt.host = opts->host;
     dns_opt.ns = opts->ns;
+    dns_opt.ns2 = opts->ns2;
     dns_opt.mbox = opts->mbox;
     dns_opt.datattl = 3600;
     dns_opt.nsttl = 40000;

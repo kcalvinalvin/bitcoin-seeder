@@ -18,6 +18,7 @@ struct dns_opt_t {
   const char *host;
   const char *addr;
   const char *ns;
+  const char *ns2;
   const char *mbox;
   int (*cb)(void *opt, char *requested_hostname, addr_t *addr, int max, int ipv4, int ipv6);
   // stats
